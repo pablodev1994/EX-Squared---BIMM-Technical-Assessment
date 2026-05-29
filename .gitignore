@@ -1,0 +1,10 @@
+node_modules
+dist
+.vite
+*.local
+.DS_Store
+.env
+generated-app/
+agent/dist/
+agent/node_modules/
+sample-output/node_modules/

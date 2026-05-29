@@ -1,0 +1,26 @@
+Car Inventory Manager — Product Specification
+
+Build a React + TypeScript Car Inventory Manager inside the provided Vite boilerplate.
+Do not change the GraphQL schema or MSW handler names. Use the existing queries and mutations.
+
+Required features:
+1. Fetch and display all cars using Apollo Client (GetCars query) against the MSW mock API.
+2. Show each car in a Material UI Card with make, model, year, color, and an image.
+3. Responsive images: use the car's mobile URL when viewport ≤ 640px, tablet URL for 641–1023px,
+   and desktop URL for ≥ 1024px (MUI breakpoints are acceptable).
+4. Search bar to filter cars by model name (case-insensitive substring match).
+5. Sorting controls for year and make, with ascending/descending order.
+6. "Add Car" form that submits the AddCar GraphQL mutation (make, model, year, color) and refreshes the list.
+7. Extract data fetching into a custom useCars() hook (query + add mutation).
+8. Unit tests for filtering/sorting logic and at least two UI components.
+
+Optional (implement if time allows):
+- useCarFilters() hook combining search, optional year filter, and sort state.
+- useResponsiveImage() hook for breakpoint-based image URLs.
+- Remove the Example.tsx placeholder component when done.
+
+Constraints:
+- Use @/ import alias.
+- Use MUI components; functional components only.
+- No real backend; MSW provides the API.
+- Keep main.tsx and graphql client configuration unchanged.
