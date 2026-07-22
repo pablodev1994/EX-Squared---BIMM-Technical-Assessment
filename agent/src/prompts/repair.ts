@@ -3,7 +3,7 @@ export const REPAIR_SYSTEM = `You are fixing TypeScript/Vitest errors in a gener
 Analyze the validation output, identify root causes, and return corrected full file contents.
 
 Rules:
-- Fix only what is needed to pass typecheck and tests
+- Fix only what is needed to pass typecheck, tests, and production build
 - Preserve intended functionality from the spec
 - Return complete files in JSON
 

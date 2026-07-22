@@ -41,6 +41,7 @@ export interface ValidationResult {
   success: boolean;
   typecheckOutput: string;
   testOutput: string;
+  buildOutput: string;
 }
 
 export interface RunManifest {

@@ -1,10 +1,10 @@
-import { useMediaQuery, useTheme } from "@mui/material";
+import { useMediaQuery } from "@mui/material";
 import type { Car } from "@/types";
 
+/** Exact viewport ranges from the product spec (not MUI default breakpoints). */
 export function useResponsiveImage(car: Car): string {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "lg"));
+  const isMobile = useMediaQuery("(max-width:640px)");
+  const isTablet = useMediaQuery("(min-width:641px) and (max-width:1023px)");
 
   if (isMobile) return car.mobile;
   if (isTablet) return car.tablet;

@@ -1,242 +1,125 @@
-# Senior Fullstack Engineer — Take-Home Challenge
+# Agentic Car Inventory Generator
 
-> **Submission deliverable:** See **[SUBMISSION.md](./SUBMISSION.md)** for how to run the agent, architecture, and design decisions. Pre-built sample app: [`sample-output/`](sample-output/).
+TypeScript agent that reads a natural-language product spec, plans tasks, generates a React + TypeScript app into the provided Vite boilerplate, validates with typecheck/tests/build, and auto-repairs on failure.
 
-## Agentic Code Generation Workflow
+> Original challenge brief: [CHALLENGE.md](./CHALLENGE.md) · Architecture deep-dive: [SUBMISSION.md](./SUBMISSION.md)
 
-**Time Budget:** 4–6 hours (we respect your time — scope accordingly)
-**Submission Deadline:** 5 business days from receipt
+## Quick start
 
----
-
-## Overview
-
-At our agency, AI-assisted development is a core part of how we build. This challenge tests your ability to design and implement an **agentic workflow** — an AI-powered system that takes a natural-language specification and autonomously generates a working frontend application.
-
-You will build an agent (or multi-agent system) that reads a product specification and produces a **React + TypeScript** application that matches a reference implementation. The agent should plan, scaffold, generate code, and self-validate — not just make a single LLM call and hope for the best.
-
----
-
-## The Boilerplate
-
-A pre-built boilerplate is provided with the full stack already configured. **Your agent should generate code into this existing project structure**, not scaffold from scratch. This lets you focus on the agentic workflow rather than build tooling setup.
-
-### What's Included
-
-```
-boilerplate/
-├── src/
-│   ├── main.tsx                   # Entry — boots MSW, wires Apollo + MUI
-│   ├── App.tsx                    # Shell (placeholder for generated code)
-│   ├── types.ts                   # Car interface
-│   ├── test-setup.ts              # Vitest + MSW integration
-│   ├── graphql/
-│   │   ├── client.ts              # Apollo client configured
-│   │   └── queries.ts             # GET_CARS, GET_CAR, ADD_CAR queries/mutations
-│   ├── mocks/
-│   │   ├── data.ts                # 5 seed cars with placeholder images
-│   │   ├── handlers.ts            # MSW GraphQL handlers (GetCars, GetCar, AddCar)
-│   │   ├── browser.ts             # MSW browser setup (dev)
-│   │   └── server.ts              # MSW node setup (tests)
-│   ├── components/
-│   │   └── Example.tsx            # Reference component showing Apollo + MUI usage
-│   └── __tests__/
-│       └── Example.test.tsx       # Reference test showing MockedProvider pattern
-├── public/mockServiceWorker.js    # MSW service worker
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── vitest.config.ts
-```
-
-### Tech Stack (pre-configured)
-
-- React 19 + TypeScript
-- Vite
-- Apollo Client (GraphQL)
-- Material UI (MUI)
-- MSW (Mock Service Worker) for API mocking
-- Vitest + Testing Library for testing
-
-### Quick Start
+### 1. Run the sample generated app (no API key)
 
 ```bash
+cd sample-output
 npm install
-npm run dev      # App at localhost:5173
-npm run test     # Run test suite
-npm run typecheck # TypeScript checking
+npm run dev        # http://localhost:5173
+npm run test
+npm run typecheck
+npm run build
 ```
 
----
+`sample-output/` is a committed example of what the agent produces. Runtime output goes to `generated-app/` (gitignored).
 
-## The Reference Application
-
-Your agent's output should be a working **Car Inventory Manager** backed by a mock GraphQL API. It must:
-
-1. **Display a list of cars** fetched via Apollo Client from a mock GraphQL API (GetCars query) served by MSW
-2. **Show responsive car images** — the GraphQL schema includes mobile, tablet, and desktop image URLs. Render the appropriate image based on viewport width:
-   - ≤ 640px → mobile
-   - 641px – 1023px → tablet
-   - ≥ 1024px → desktop
-3. **Use Material UI cards** to present each car (make, model, year, color, image)
-4. **Include an "Add Car" form** that submits via a GraphQL mutation (AddCar)
-5. **Implement sorting and search** — a search bar to filter by model, plus sorting by year or make
-6. **Extract GraphQL logic** into a `useCars()` custom hook
-7. **Include unit tests** for key components
-
-### Mock Data Schema
-
-The boilerplate provides a `Car` type and 5 seed cars:
-
-```typescript
-interface Car {
-  id: string;
-  make: string;
-  model: string;
-  year: number;
-  color: string;
-  mobile: string;
-  tablet: string;
-  desktop: string;
-}
-```
-
-### Optional Extras (the agent can attempt these)
-
-- A `GetCar` query to fetch individual cars
-- A year filter (multi-filter support alongside model search)
-- A reusable `useCarFilters()` hook combining all filter logic
-
----
-
-## What You Must Build
-
-### Your Deliverable: An Agentic Workflow
-
-Build a CLI tool or script (Node.js, Python, or TypeScript) that:
-
-1. **Accepts a natural-language specification as input** (a text file or string describing the app above)
-2. **Plans the implementation** — the agent should decompose the spec into discrete, ordered tasks (e.g., "create useCars hook", "build CarCard component", "write SearchBar")
-3. **Generates the application code** — file by file, with awareness of dependencies between files, into the provided boilerplate
-4. **Self-validates** — the agent should verify its output (e.g., run the test suite, or use a secondary LLM call to review its own code)
-5. **Iterates on failures** — if validation fails, the agent should read the error output and attempt a fix (at least 1 retry loop)
-6. **Outputs a runnable project** — the final result should work with:
+### 2. Run the agent
 
 ```bash
-cd generated-app && npm install && npm run dev
-```
-
----
-
-## Architecture Expectations
-
-We're evaluating **how you design the agentic loop**, not just whether the output compiles.
-
-Your system should demonstrate:
-
-| Concept | What We're Looking For |
-|---|---|
-| **Task Decomposition** | The agent breaks the spec into ordered, dependency-aware steps — not one giant prompt |
-| **Tool Use** | The agent calls tools (file write, shell commands, LLM calls) as discrete actions |
-| **Context Management** | The agent passes relevant context between steps without exceeding token limits |
-| **Error Recovery** | The agent reads test or type-check output and feeds errors back into the generation loop |
-| **Prompt Design** | Prompts are structured, specific, and use techniques like few-shot examples or schema enforcement |
-
-### How You Work Matters
-
-Beyond the code itself, we want to see **how you approach the problem**:
-
-- **Planned work** — Break your work into clear tickets or tasks before diving in. We want to see evidence of upfront thinking, not just a single "initial commit" with everything.
-- **Clear architecture decisions** — Document why you chose your approach. What tradeoffs did you consider? Why this LLM provider? Why this agent structure?
-- **Meaningful commit history** — Small, focused commits that tell a story. We should be able to read your git log and understand how the project evolved. Avoid a single large commit with all the work.
-- **Iterative development** — Show that you built incrementally — get one piece working, then the next. Not everything at once.
-
-### Recommended (Not Required) Stack for the Agent
-
-- **LLM Provider:** Anthropic (Claude), OpenAI, or any provider — use what you're strongest with
-- **Agent Framework:** LangChain, LangGraph, CrewAI, Mastra, plain function-calling loops — your choice, or roll your own
-- **Tooling:** File system operations, shell execution (vitest, npm), LLM API calls
-
----
-
-## Evaluation Criteria
-
-### Primary (70%)
-
-| Criteria | Weight | Description |
-|---|---|---|
-| **Agent Design** | 25% | Quality of the agentic loop: planning, execution, validation, retry. Is it a real workflow or a wrapper around a single prompt? |
-| **Output Quality** | 20% | Does the generated app work? Does it meet the functional spec? |
-| **Prompt Engineering** | 15% | Are prompts well-structured? Do they constrain output format and provide the right context at each step? |
-| **Error Handling** | 10% | Does the agent recover from generation failures gracefully? |
-
-### Secondary (30%)
-
-| Criteria | Weight | Description |
-|---|---|---|
-| **Code Quality (of the agent)** | 10% | Is the agent code clean, typed, and well-organized? |
-| **Documentation** | 10% | README explaining architecture decisions, how to run, and tradeoffs |
-| **Creativity** | 10% | Bonus features: multi-agent collaboration, caching, parallel generation, cost optimization |
-
----
-
-## Submission Requirements
-
-1. **A Git repository** (GitHub, GitLab, or zipped) containing:
-   - The agent source code
-   - A `README.md` with setup instructions, architecture overview, and design decisions
-   - A sample spec file (the natural-language input your agent consumes)
-   - A sample output directory (a generated app we can run)
-
-2. **A `.env.example` file** listing which API keys your agent needs (see the provided `.env.example` for the format). We will supply our own keys when running your agent.
-
-3. **A short write-up** (can be in the README) covering:
-   - Which LLM(s) you used and why
-   - Your agent architecture (a diagram is welcome)
-   - What worked well and what you'd improve with more time
-   - Approximate cost per run (tokens used, API cost)
-
-4. **Working demo:** We will run your agent with your sample spec and verify the output compiles and runs. We may also **modify the spec slightly** to test generalization.
-
----
-
-## What We're NOT Looking For
-
-- **A perfect UI** — functional correctness matters more than polish
-- **An over-engineered framework** — a clean, well-thought-out script is better than a sprawling abstraction layer
-- **Memorization** — if your agent only works because the spec is hardcoded into the prompts, that's a red flag. We'll test with a modified spec
-- **Databases, backends, or infrastructure** — the boilerplate uses MSW to mock the API. There is no real backend. Do not build one. No databases, no Docker, no server setup
-- **Authentication, deployment, or CI/CD** — keep scope focused on the agent and the generated app
-
----
-
-## Getting Started
-
-```bash
-# 1. Clone this repo (contains the boilerplate)
-git clone <repo-url> && cd Fullstack-Coding-Challenge
-
-# 2. Verify the boilerplate works
+cd agent
+cp .env.example .env   # set OPENAI_API_KEY (or compatible provider)
 npm install
-npm run dev        # Should run at localhost:5173
-npm run test       # Should pass (2 tests)
-npm run typecheck  # Should pass
+npm run generate -- --spec ../specs/car-inventory.spec.txt --output ../generated-app
+```
 
-# 3. Build your agent (in a separate directory or repo)
-# Your agent should copy this boilerplate, then generate code into it
-
-# 4. Run your agent
-node agent.js --spec ./spec.txt --output ./generated-app
-
-# 5. Verify the output
-cd generated-app
+```bash
+cd ../generated-app
 npm install
 npm run dev
 ```
 
+### Environment
+
+See [`agent/.env.example`](agent/.env.example):
+
+```
+OPENAI_API_KEY=sk-...
+# OPENAI_BASE_URL=https://api.openai.com/v1
+# OPENAI_MODEL=gpt-4o-mini
+```
+
+Works with OpenAI, OpenRouter, or Gemini’s OpenAI-compatible endpoint.
+
 ---
 
-## Questions?
+## What the agent does
 
-If anything is ambiguous, make a reasonable assumption and document it in your README. We value clear thinking over asking for clarification on every detail.
+1. **Accepts** a natural-language spec (`--spec` file)
+2. **Copies** the boilerplate into `--output`
+3. **Plans** ordered, dependency-aware tasks (planner LLM + Zod schema)
+4. **Generates** code file-by-file with rolling context
+5. **Validates** with `npm install` → `typecheck` → `test` → `build`
+6. **Repairs** automatically when validation fails (up to `--max-fix-rounds`)
+7. Writes `agent-manifest.json` (plan, tokens, attempts)
+
+```mermaid
+flowchart TD
+  A[Spec + CLI] --> B[Copy boilerplate]
+  B --> C[Planner]
+  C --> D[Topo-sort tasks]
+  D --> E[Generator per task]
+  E --> F[typecheck + test + build]
+  F -->|fail| G[Repair]
+  G --> F
+  F -->|pass| H[agent-manifest.json]
+```
+
+---
+
+## Documented improvements
+
+| Improvement | How it’s implemented |
+|-------------|----------------------|
+| **Role separation** | Distinct planner / generator / repair phases with separate prompts (`agent/src/phases/`, `agent/src/prompts/`) |
+| **Retry limits & API failure handling** | Per-task `--max-retries` (default 2); validation → repair `--max-fix-rounds` (default 3); JSON parse retries inside generation |
+| **Token usage tracking** | Accumulated prompt/completion totals printed at end and saved in `agent-manifest.json` |
+| **Context caps** | Spec/boilerplate/file context sliced in prompts to avoid token blowups |
+
+Not implemented (would add with more time): parallel independent-file generation, planner cache by spec hash, second LLM reviewer (shell validation is used instead).
+
+---
+
+## Sample spec & generalization
+
+- Spec: [`specs/car-inventory.spec.txt`](specs/car-inventory.spec.txt)
+- Prompts do **not** embed a full Car Inventory solution; features come from the spec + boilerplate GraphQL/MSW context
+- Small spec edits (e.g. “filter by color”) should change the plan/output accordingly
+
+---
+
+## LLM & cost
+
+- **Default:** `gpt-4o-mini` via OpenAI-compatible client
+- **Why:** Structured JSON reliability, speed, low cost, provider-portable
+- **Est. per run:** ~40k–80k tokens · **~$0.02–$0.08** (gpt-4o-mini); actual usage in `agent-manifest.json`
+
+---
+
+## Repository layout
+
+```
+├── agent/              # Agent CLI
+├── specs/              # Example natural-language input
+├── sample-output/      # Pre-generated reference app
+├── generated-app/      # Created by agent at runtime (gitignored)
+├── src/                # Original boilerplate
+├── SUBMISSION.md       # Architecture, tradeoffs, what worked / improve
+└── CHALLENGE.md        # Original take-home brief
+```
+
+## CLI flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--spec` | `specs/car-inventory.spec.txt` | Product spec path |
+| `--output` | `generated-app` | Output directory |
+| `--boilerplate` | repo root | Boilerplate to copy |
+| `--max-retries` | `2` | Per-task generation retries |
+| `--max-fix-rounds` | `3` | Validation → repair loops |
+| `--dry-run` | off | Plan only (still calls planner LLM) |

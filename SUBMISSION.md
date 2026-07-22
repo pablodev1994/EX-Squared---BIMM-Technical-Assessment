@@ -1,46 +1,23 @@
 # Submission — Agentic Car Inventory Generator
 
-This repository contains (1) the React boilerplate, (2) a TypeScript agent CLI that generates apps from natural-language specs, and (3) a **sample output** you can run without invoking the LLM.
+Companion to the root [README.md](./README.md). This document covers architecture decisions, tradeoffs, and retrospective detail.
 
 ## Quick start
 
-### Run the sample generated app (no API key)
+See [README.md](./README.md). Short version:
 
 ```bash
-cd sample-output
-npm install
-npm run dev      # http://localhost:5173
-npm run test
-npm run typecheck
-```
+# Sample app (no API key)
+cd sample-output && npm install && npm run dev
 
-### Run the agent
-
-```bash
+# Agent
 cd agent
-cp .env.example .env   # set OPENAI_API_KEY (or compatible provider)
+cp .env.example .env   # OPENAI_API_KEY
 npm install
 npm run generate -- --spec ../specs/car-inventory.spec.txt --output ../generated-app
 ```
 
-Then verify output:
-
-```bash
-cd ../generated-app
-npm install
-npm run dev
-```
-
-CLI flags:
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--spec` | `specs/car-inventory.spec.txt` | Natural-language product spec |
-| `--output` | `generated-app` | Directory for generated project |
-| `--boilerplate` | repo root | Source boilerplate to copy |
-| `--max-retries` | `2` | Per-task generation retries |
-| `--max-fix-rounds` | `3` | Validation → repair loops |
-| `--dry-run` | off | Copy boilerplate + plan only (still calls LLM for plan) |
+CLI flags: `--spec`, `--output`, `--boilerplate`, `--max-retries` (2), `--max-fix-rounds` (3), `--dry-run`.
 
 ---
 
@@ -77,10 +54,11 @@ flowchart TD
   E --> H[npm install]
   H --> I[typecheck]
   I --> J[vitest]
-  J --> K{Pass?}
-  K -->|yes| L[agent-manifest.json]
-  K -->|no| M[Repair LLM]
-  M --> H
+  J --> K[production build]
+  K --> L{Pass?}
+  L -->|yes| M[agent-manifest.json]
+  L -->|no| N[Repair LLM]
+  N --> H
 ```
 
 ### Design decisions
@@ -92,22 +70,34 @@ flowchart TD
 | **Zod schemas** on LLM JSON | Enforces structure; fails fast with retry on parse errors |
 | **Boilerplate context bundle** | Injects `types.ts`, `queries.ts`, handlers — spec drives features, not memorized paths |
 | **Topological sort** | Honors `dependencies` from the plan |
-| **Shell validation** | Real `tsc` + Vitest feedback for repair loop (not LLM-only review) |
+| **Shell validation** | Real `tsc` + Vitest + `vite build` feedback for repair loop (not LLM-only review) |
 | **Per-task generation** | Smaller prompts, better context management than one-shot |
+
+### Documented improvements (required extras)
+
+| Improvement | Implementation |
+|-------------|----------------|
+| **Separation of roles** | Planner → Generator → Repairer, each with its own prompt and phase module |
+| **Retry limits** | `--max-retries` for generation; `--max-fix-rounds` for validate→repair; inner JSON parse retries |
+| **Token estimation / tracking** | `LlmClient` accumulates usage; printed on success and stored in `agent-manifest.json` |
+| **Context management** | Char-capped boilerplate + rolling `src/` summary in generator/repair prompts |
+
+Deferred: parallel generation of independent tasks, planner cache by spec hash, secondary LLM code review.
 
 ### Agentic loop properties
 
 - **Task decomposition:** Dedicated planner prompt returns ordered tasks with file paths and dependencies.
-- **Tool use:** File writes and `npm`/`vitest`/`tsc` via Node APIs (discrete actions, logged to console).
+- **Tool use:** File writes and `npm`/`vitest`/`tsc`/`vite build` via Node APIs.
 - **Context management:** Boilerplate snapshot + rolling `src/` file summary (char-limited).
 - **Error recovery:** Task-level retries + post-build repair passes with full error output.
-- **Prompt design:** Role-specific system prompts, JSON response format, few-shot plan example, explicit constraints.
+- **Prompt design:** Role-specific system prompts, JSON response format, generic few-shot plan pattern, explicit constraints. Features come from the input spec, not hardcoded component implementations.
 
 ### What worked well
 
 - Separating plan / generate / repair keeps prompts focused and improves JSON reliability.
-- Running real tests in the loop catches Apollo/MUI integration issues an LLM review would miss.
+- Running real tests + build in the loop catches Apollo/MUI/Vite issues an LLM review would miss.
 - OpenAI-compatible client simplifies provider switching for reviewers.
+- Exact viewport media queries (640 / 1023 / 1024) keep responsive images aligned with the written spec.
 
 ### What I'd improve with more time
 
@@ -126,8 +116,23 @@ flowchart TD
 ├── specs/                 # Sample natural-language input
 ├── sample-output/         # Pre-generated reference app (committed)
 ├── generated-app/         # Created by agent (gitignored)
-└── src/                   # Original boilerplate (unchanged for reviewers)
+├── src/                   # Original boilerplate (unchanged for reviewers)
+├── README.md              # Primary how-to-run + overview
+└── CHALLENGE.md           # Original take-home brief
 ```
+
+---
+
+## Sample app checklist
+
+The committed `sample-output/` implements:
+
+- GetCars via Apollo + `useCars()`
+- Model search; sort by year and make
+- MUI cards (make, model, year, color, image)
+- Responsive images at ≤640 / 641–1023 / ≥1024
+- AddCar form + mutation with basic validation
+- Unit tests for load/error, search, sort, images, form, and `useCars`
 
 ---
 

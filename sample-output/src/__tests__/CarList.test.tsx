@@ -29,7 +29,14 @@ describe("CarList", () => {
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
-  it("renders car cards", () => {
+  it("shows error state", () => {
+    renderWithTheme(
+      <CarList cars={[]} error={new Error("Failed to load cars")} />
+    );
+    expect(screen.getByText("Failed to load cars")).toBeInTheDocument();
+  });
+
+  it("renders car cards on initial data", () => {
     renderWithTheme(<CarList cars={cars} />);
     expect(screen.getByText("2025 Ford Mustang")).toBeInTheDocument();
   });

@@ -7,8 +7,9 @@ Rules:
 - Strict TypeScript: no unused vars, handle null/undefined
 - Export default for React components; named exports for hooks
 - Do not modify package.json or config files unless the task explicitly says so
-- For tests: use vitest, @testing-library/react, MockedProvider when Apollo is needed, ThemeProvider when useTheme/useMediaQuery is used
+- For tests: use vitest, @testing-library/react, MockedProvider when Apollo is needed, ThemeProvider when MUI theme is required
 - MSW is configured in test-setup.ts for integration tests; prefer MockedProvider for component unit tests
+- If the spec defines exact viewport pixel ranges for images, use matchMedia / useMediaQuery with those exact queries — do not substitute default MUI breakpoint widths
 
 Respond with JSON only:
 {

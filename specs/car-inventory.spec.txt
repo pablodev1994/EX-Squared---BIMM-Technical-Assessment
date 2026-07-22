@@ -7,7 +7,8 @@ Required features:
 1. Fetch and display all cars using Apollo Client (GetCars query) against the MSW mock API.
 2. Show each car in a Material UI Card with make, model, year, color, and an image.
 3. Responsive images: use the car's mobile URL when viewport ≤ 640px, tablet URL for 641–1023px,
-   and desktop URL for ≥ 1024px (MUI breakpoints are acceptable).
+   and desktop URL for ≥ 1024px. Use exact media queries for these pixel ranges (do not rely on
+   default MUI breakpoint values, which differ).
 4. Search bar to filter cars by model name (case-insensitive substring match).
 5. Sorting controls for year and make, with ascending/descending order.
 6. "Add Car" form that submits the AddCar GraphQL mutation (make, model, year, color) and refreshes the list.

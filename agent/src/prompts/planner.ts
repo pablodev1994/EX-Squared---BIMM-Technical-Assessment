@@ -29,13 +29,13 @@ Respond with JSON only:
   ]
 }
 
-Example task ordering (adapt to spec, do not copy blindly):
-1. useCars hook
-2. useCarFilters / useResponsiveImage hooks
-3. Presentational components (CarCard, SearchAndSort, AddCarForm, CarList)
-4. Wire App.tsx
-5. Unit tests for hooks and components
-6. Remove Example.tsx if still present`;
+Example task ordering pattern (adapt names/files to whatever the spec asks for — do not assume a car inventory):
+1. Data-access hook wrapping existing GraphQL operations named in the spec
+2. Filtering / sorting / viewport helpers if the spec requires them
+3. Presentational UI pieces (cards, forms, lists, controls) matching the spec
+4. Wire App.tsx to compose the pieces
+5. Unit tests for hooks and main UI behaviors listed in the spec
+6. Remove boilerplate placeholders (e.g. Example.tsx) when finished`;
 
 export function buildPlannerUser(spec: string, boilerplateContext: string): string {
   return `## Product specification\n\n${spec}\n\n## Existing boilerplate (read-only context)\n\n${boilerplateContext}`;

@@ -24,6 +24,16 @@ const mockCars: Car[] = [
     tablet: "",
     desktop: "",
   },
+  {
+    id: "3",
+    make: "BMW",
+    model: "3 Series",
+    year: 2022,
+    color: "Black",
+    mobile: "",
+    tablet: "",
+    desktop: "",
+  },
 ];
 
 describe("useCarFilters", () => {
@@ -39,8 +49,52 @@ describe("useCarFilters", () => {
   it("sorts cars by year descending by default", () => {
     const { result } = renderHook(() => useCarFilters(mockCars));
 
-    expect(result.current.filteredCars[0]?.year).toBe(2024);
-    expect(result.current.filteredCars[1]?.year).toBe(2023);
+    expect(result.current.filteredCars.map((c) => c.year)).toEqual([
+      2024, 2023, 2022,
+    ]);
+  });
+
+  it("sorts cars by year ascending", () => {
+    const { result } = renderHook(() => useCarFilters(mockCars));
+
+    act(() => {
+      result.current.setSortField("year");
+      result.current.setSortDirection("asc");
+    });
+
+    expect(result.current.filteredCars.map((c) => c.year)).toEqual([
+      2022, 2023, 2024,
+    ]);
+  });
+
+  it("sorts cars by make ascending", () => {
+    const { result } = renderHook(() => useCarFilters(mockCars));
+
+    act(() => {
+      result.current.setSortField("make");
+      result.current.setSortDirection("asc");
+    });
+
+    expect(result.current.filteredCars.map((c) => c.make)).toEqual([
+      "BMW",
+      "Honda",
+      "Toyota",
+    ]);
+  });
+
+  it("sorts cars by make descending", () => {
+    const { result } = renderHook(() => useCarFilters(mockCars));
+
+    act(() => {
+      result.current.setSortField("make");
+      result.current.setSortDirection("desc");
+    });
+
+    expect(result.current.filteredCars.map((c) => c.make)).toEqual([
+      "Toyota",
+      "Honda",
+      "BMW",
+    ]);
   });
 
   it("filters by year", () => {
